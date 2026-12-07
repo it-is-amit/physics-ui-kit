@@ -28,7 +28,7 @@ Every primary component has a typed API, JSDoc, keyboard path, ARIA semantics, r
 
 ## 2026-12-07 — Dark-first, restrained visual language
 
-The site defaults to `#0B0B0C` with `#FF4B1F` as the accent and has a refined light theme. `Instrument Serif`, `Geist`, and `Geist Mono` are self-hosted through Fontsource CSS imports so the static build has no Google Fonts network dependency. Hairline borders, modest surface shadows, grid/glow/grain textures, and 20–24px cards provide depth; PressButton is the only component with pronounced physical depth.
+The site defaults to a light `#F7F8FA` canvas with white surfaces and a warm orange accent. Bold `Sora`, `Geist`, and `Geist Mono` are self-hosted through Fontsource CSS imports so the static build has no Google Fonts network dependency. Compact library cards, actual component-shaped previews, and restrained borders keep the site focused on the registry rather than product marketing.
 
 ## 2026-12-07 — Keep the first release static and truthful
 

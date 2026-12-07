@@ -91,7 +91,7 @@ Draggable surfaces use `touch-action: none` only on the active gesture surface. 
 
 ## Design system
 
-The site is dark-first with a `#0B0B0C` base, a refined light theme, `#FF4B1F` accent, hairline borders, restrained depth, subtle grid/glow/grain, and 20–24px cards. Headlines use self-hosted `Instrument Serif`, UI copy uses self-hosted `Geist`, and labels/code use self-hosted `Geist Mono` through Fontsource CSS imports. Pronounced depth is reserved for `PressButton`; the rest of the site uses quiet surfaces and borders.
+The site is light-first with a soft `#F7F8FA` base, crisp white surfaces, a warm orange accent, small borders, and compact library cards. Headlines use the bold self-hosted `Sora` display face; UI copy uses self-hosted `Geist`, and labels/code use self-hosted `Geist Mono` through Fontsource CSS imports. Previews and controls stay close to the component API instead of reading like product marketing.
 
 No usage counts, testimonials, logos, benchmarks, or Lighthouse numbers are invented. Replace `[ADD LIVE URL]` and `[ADD GIF]` with real assets when they exist.
 

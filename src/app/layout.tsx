@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     default: "Kinetix UI | Spring-powered React components",
     template: "%s | Kinetix UI",
   },
-  description: "Production-minded React components with spring physics you can interrupt, feel, and trust.",
+  description: "A small React component library with spring-powered controls, feedback, overlays, gestures, and form inputs.",
   applicationName: "Kinetix UI",
   authors: [{ name: "Amit Verma", url: "https://github.com/it-is-amit" }],
   creator: "Amit Verma",
@@ -20,30 +20,29 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     title: "Kinetix UI | Spring-powered React components",
-    description: "Production-minded React components with spring physics you can interrupt, feel, and trust.",
+    description: "A small React component library with spring-powered controls, feedback, overlays, gestures, and form inputs.",
     siteName: "Kinetix UI",
     url: "https://github.com/it-is-amit/physics-ui-kit",
   },
   twitter: {
     card: "summary_large_image",
     title: "Kinetix UI | Spring-powered React components",
-    description: "Production-minded React components with spring physics you can interrupt, feel, and trust.",
+    description: "A small React component library with spring-powered controls, feedback, overlays, gestures, and form inputs.",
   },
   robots: { index: true, follow: true },
   icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0B0C",
-  colorScheme: "dark light",
+  themeColor: "#F7F8FA",
+  colorScheme: "light dark",
 };
 
 const themeScript = `
 (function () {
   try {
-    var stored = localStorage.getItem('kinetix-theme');
-    var theme = stored === 'light' || stored === 'dark' ? stored :
-      (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    var stored = localStorage.getItem('kinetix-theme-v2');
+    var theme = stored === 'light' || stored === 'dark' ? stored : 'light';
     document.documentElement.dataset.theme = theme;
     var motion = localStorage.getItem('kinetix-motion');
     if (motion === 'reduced') document.documentElement.dataset.motion = 'reduced';

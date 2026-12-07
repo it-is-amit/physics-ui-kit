@@ -44,7 +44,7 @@ export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
 
   const setTheme = useCallback((nextTheme: Theme) => {
     document.documentElement.dataset.theme = nextTheme;
-    window.localStorage.setItem("kinetix-theme", nextTheme);
+    window.localStorage.setItem("kinetix-theme-v2", nextTheme);
     window.dispatchEvent(new Event("kinetix:theme-change"));
   }, []);
 
