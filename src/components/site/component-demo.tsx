@@ -1,155 +1,64 @@
 "use client";
 
+import { Archive, Check, Trash2 } from "lucide-react";
 import { useState } from "react";
-import {
-  BouncyModal,
-  DraggableCardStack,
-  ElasticButton,
-  FallingTags,
-  toast,
-} from "@/components/kit";
+import { BouncyModal, PressButton, SnapSheet, SwipeRow, TagInput, toast } from "@/components/kit";
 import { DemoStage } from "@/components/site/demo-stage";
 import { PhysicsControls } from "@/components/site/physics-controls";
-import {
-  clampPhysicsConfig,
-  DEFAULT_PHYSICS_CONFIG,
-  type PhysicsConfig,
-} from "@/lib/physics/config";
+import { SPRING_PRESETS, type SpringConfig } from "@/lib/motion/springs";
 import type { ComponentMeta } from "@/registry/components";
 
 export function ComponentDemo({ component }: { component: ComponentMeta }) {
-  const [config, setConfig] = useState<PhysicsConfig>(() => clampPhysicsConfig(component.physics));
+  const [physics, setPhysics] = useState<SpringConfig>(() => ({ ...SPRING_PRESETS[typeof component.physics === "string" ? component.physics : "natural"] }));
   const [resetKey, setResetKey] = useState(0);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [spring, setSpring] = useState({ stiffness: 420, damping: 24 });
-
-  function updateConfig(next: Partial<PhysicsConfig>) {
-    setConfig((current) => clampPhysicsConfig(next, current));
-  }
+  const [open, setOpen] = useState(false);
+  const [buttonStatus, setButtonStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [tags, setTags] = useState(["React", "Motion"]);
 
   function reset() {
-    setConfig(DEFAULT_PHYSICS_CONFIG);
-    setSpring({ stiffness: 420, damping: 24 });
-    setModalOpen(false);
+    setPhysics({ ...SPRING_PRESETS[typeof component.physics === "string" ? component.physics : "natural"] });
+    setOpen(false);
+    setButtonStatus("idle");
+    setTags(["React", "Motion"]);
     setResetKey((key) => key + 1);
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="demo-layout">
       <DemoStage onReset={reset}>
-        {component.slug === "elastic-button" ? (
-          <div className="flex flex-col items-center gap-5 text-center">
-            <ElasticButton magnetic stiffness={spring.stiffness} damping={spring.damping}>
-              Press me
-            </ElasticButton>
-            <p className="text-xs font-semibold text-muted">
-              Hover, press, release. It has opinions.
-            </p>
+        {component.slug === "press-button" ? (
+          <div className="demo-stack">
+            <PressButton status={buttonStatus} physics={physics} onClick={() => { setButtonStatus("loading"); window.setTimeout(() => setButtonStatus("success"), 500); }} icon={buttonStatus === "success" ? <Check aria-hidden="true" size={16} /> : undefined}>{buttonStatus === "success" ? "Saved" : "Save changes"}</PressButton>
+            <PressButton variant="danger" size="sm" holdToConfirm onConfirm={() => toast.error("Destructive action confirmed", { description: "The hold completed without a shortcut." })}>Hold to confirm</PressButton>
+            <p className="demo-caption">Press, release, interrupt. The velocity stays continuous.</p>
           </div>
         ) : null}
-        {component.slug === "gravity-toast" ? (
-          <div className="flex flex-col items-center gap-5 text-center">
-            <ElasticButton
-              variant="solid"
-              onClick={() =>
-                toast({
-                  title: "It landed.",
-                  description: "That notification has a little gravity.",
-                  tone: "success",
-                })
-              }
-            >
-              Drop a toast
-            </ElasticButton>
-            <p className="text-xs font-semibold text-muted">
-              Six can share the stage. The seventh waits.
-            </p>
-          </div>
-        ) : null}
-        {component.slug === "draggable-card-stack" ? (
-          <div className="w-full max-w-[390px]">
-            <DraggableCardStack
-              key={resetKey}
-              items={[
-                {
-                  id: "orange",
-                  content: (
-                    <div>
-                      <span className="text-5xl">🍊</span>
-                      <p className="display mt-4 text-2xl font-black">Orange theory</p>
-                      <p className="mt-2 text-sm text-muted">Fling me left or right.</p>
-                    </div>
-                  ),
-                },
-                {
-                  id: "cloud",
-                  content: (
-                    <div>
-                      <span className="text-5xl">☁️</span>
-                      <p className="display mt-4 text-2xl font-black">Soft landing</p>
-                      <p className="mt-2 text-sm text-muted">The next card is ready.</p>
-                    </div>
-                  ),
-                },
-                {
-                  id: "star",
-                  content: (
-                    <div>
-                      <span className="text-5xl">⭐</span>
-                      <p className="display mt-4 text-2xl font-black">One more</p>
-                      <p className="mt-2 text-sm text-muted">Nothing precious here.</p>
-                    </div>
-                  ),
-                },
-              ]}
-              threshold={120}
-              physics={spring}
-            />
-          </div>
-        ) : null}
-        {component.slug === "falling-tags" ? (
-          <div className="w-full max-w-[560px]">
-            <FallingTags
-              key={resetKey}
-              items={["Matter", "Motion", "React", "TypeScript", "Tactile", "60fps", "Accessible"]}
-              height={290}
-              physics={config}
-              onTagClick={(label) =>
-                toast({ title: `${label} says hi`, tone: "info", duration: 1800 })
-              }
-            />
+        {component.slug === "drop-toast" ? (
+          <div className="demo-stack">
+            <PressButton physics={physics} onClick={() => toast.success("Message archived", { description: "Hover the toast to pause its timer.", action: { label: "Undo", onClick: () => toast.info("Archive undone") } })}>Drop a notification</PressButton>
+            <p className="demo-caption">Flick a toast or focus it and press Escape.</p>
           </div>
         ) : null}
         {component.slug === "bouncy-modal" ? (
-          <BouncyModal
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            trigger={<ElasticButton variant="outline">Open the modal</ElasticButton>}
-            title="A modal with mass"
-            description="It respects focus, Escape, reduced motion, and your curiosity."
-            physics={{ ...spring, dismissThreshold: 110 }}
-          >
-            <div className="rounded-[18px] border-2 border-ink/15 bg-paper p-5">
-              <p className="font-semibold">Drag down gently to let it go.</p>
-              <p className="mt-2 text-sm leading-6 text-muted">
-                The dialog is powered by Radix, not wishful thinking.
-              </p>
-            </div>
-          </BouncyModal>
+          <PressButton onClick={() => setOpen(true)}>Open a focused dialog</PressButton>
+        ) : null}
+        {component.slug === "snap-sheet" ? (
+          <PressButton onClick={() => setOpen(true)}>Peek into the sheet</PressButton>
+        ) : null}
+        {component.slug === "swipe-row" ? (
+          <div className="demo-row-wrap">
+            <SwipeRow key={resetKey} physics={physics} actions={[{ label: "Archive", icon: <Archive size={15} />, tone: "accent", onAction: () => toast.success("Archived") }, { label: "Delete", icon: <Trash2 size={15} />, tone: "danger", onAction: () => toast.error("Deleted") }]} onCommit={() => toast.error("Row committed")}>
+              <div className="inbox-row-copy"><b>Quarterly product notes</b><span>Swipe or use the menu. The content stays readable.</span></div>
+            </SwipeRow>
+          </div>
+        ) : null}
+        {component.slug === "tag-input" ? (
+          <div className="demo-tag-wrap"><TagInput value={tags} onChange={setTags} suggestions={["TypeScript", "Accessibility", "Performance", "Design"]} maxTags={5} placeholder="Add a skill…" /><p className="demo-caption">Drag chips to reorder. Paste a comma-separated list.</p></div>
         ) : null}
       </DemoStage>
-      <PhysicsControls
-        config={config}
-        onChange={updateConfig}
-        onReset={reset}
-        controls={
-          component.category === "Matter"
-            ? ["gravity", "bounce", "friction", "airFriction"]
-            : ["bounce", "friction"]
-        }
-        spring={component.category === "Motion" ? spring : undefined}
-        onSpringChange={(next) => setSpring((current) => ({ ...current, ...next }))}
-      />
+      <PhysicsControls physics={physics} onChange={(next) => setPhysics((current) => ({ ...current, ...next }))} onReset={reset} />
+      {component.slug === "bouncy-modal" ? <BouncyModal open={open} onOpenChange={setOpen} dismissible title="A dialog with mass" description="Try Escape, click outside, or drag down." physics={physics}><p className="modal-demo-copy">Focus is trapped here while the close spring finishes. Nothing vanishes halfway through the motion.</p></BouncyModal> : null}
+      {component.slug === "snap-sheet" ? <SnapSheet open={open} onOpenChange={setOpen} title="Message details" description="A scrollable surface with intentional snap points." physics={physics}><div className="sheet-demo-copy"><p>Snap sheets work well for mobile details and desktop drawers because the content remains normal content.</p><p>Drag the header to move between 30%, 60%, and full height. The body can scroll without stealing the gesture.</p></div></SnapSheet> : null}
     </div>
   );
 }

@@ -1,29 +1,22 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { MotionToggle } from "@/components/site/motion-toggle";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-ink/10 py-10 sm:py-14">
-      <div className="container flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+    <footer className="site-footer">
+      <div className="container site-footer__inner">
         <div>
-          <Link href="/" className="display text-2xl font-black tracking-[-0.06em]">
-            Kinetix<span className="text-accent">.</span>
-          </Link>
-          <p className="mt-2 max-w-xs text-sm leading-6 text-muted">
-            Small React pieces with a little more gravity.
-          </p>
+          <Link href="/" className="site-footer__wordmark">Kinetix<span>.</span></Link>
+          <p className="site-footer__tagline">Motion that earns its place.</p>
         </div>
-        <div className="flex flex-col items-start gap-4 sm:items-end">
-          <div className="flex flex-wrap items-center gap-4 text-sm font-semibold text-muted">
-            <a href="https://github.com/it-is-amit/physics-ui-kit" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-            <Link href="/docs">Components</Link>
-            <span>MIT License</span>
-            <MotionToggle />
-          </div>
-          <p className="text-xs text-muted">Made by Amit Verma · Kota, India</p>
+        <div className="site-footer__links">
+          <Link href="/docs">Components</Link>
+          <Link href="/examples/inbox">Examples</Link>
+          <a href="https://github.com/it-is-amit/physics-ui-kit" target="_blank" rel="noreferrer">GitHub <ArrowUpRight aria-hidden="true" size={13} /></a>
+          <MotionToggle />
         </div>
+        <div className="site-footer__meta"><span>MIT License</span><span>Made by Amit Verma · Kota, India</span></div>
       </div>
     </footer>
   );

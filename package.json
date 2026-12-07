@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Physics-based React components: toasts that fall, cards you fling, buttons with weight.",
+  "description": "Spring-powered React components with useful gestures and accessible fallbacks.",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
@@ -15,10 +15,13 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@fontsource/geist": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@radix-ui/react-dialog": "1.3.3",
+    "@radix-ui/react-slot": "^1.5.2",
     "clsx": "2.1.1",
     "lucide-react": "1.88.0",
-    "matter-js": "0.20.0",
     "motion": "15.0.1",
     "next": "16.5.0",
     "react": "19.3.1",
@@ -31,7 +34,6 @@
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.14",
-    "@types/matter-js": "0.20.2",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
