@@ -1,32 +1,12 @@
-import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { DocsGallery } from "@/components/site/docs-gallery";
+import { ArrowUpRight } from "lucide-react";
+import { PressButton } from "@/components/kit";
+import { components } from "@/registry/components";
 
-export const metadata: Metadata = {
-  title: "Components",
-  description: "Browse the physics-based React components in Kinetix UI.",
-};
+export const metadata = { title: "Components" };
 
-export default function DocsPage() {
+export default function DocsIndexPage() {
   return (
-    <main id="main-content" className="container py-16 sm:py-24">
-      <div className="max-w-3xl">
-        <p className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-accent">The shelf</p>
-        <h1 className="display text-[clamp(3.5rem,9vw,6.5rem)] font-black leading-[0.88] tracking-[-0.07em]">
-          Pick a piece.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
-          Five copy-paste friendly components for interfaces that should feel a little less flat.
-        </p>
-        <Link
-          href="/playground"
-          className="mt-7 inline-flex items-center gap-2 text-sm font-bold underline decoration-2 underline-offset-4"
-        >
-          Try the whole toy box <ArrowUpRight aria-hidden="true" size={16} />
-        </Link>
-      </div>
-      <DocsGallery />
-    </main>
+    <main id="main-content" className="docs-index"><div className="container"><div className="docs-index__hero"><div><p className="eyebrow"><span className="eyebrow__pulse" /> Components</p><h1 className="display">A small kit with<br /><em>real weight.</em></h1><p>Six accessible primitives for interfaces where the response should feel connected to the action.</p></div><PressButton asChild variant="outline"><Link href="/examples/inbox"><ArrowUpRight aria-hidden="true" size={16} />See them in an inbox</Link></PressButton></div><div className="docs-index__grid">{components.map((component, index) => <Link key={component.slug} href={`/docs/${component.slug}`} className="docs-index__card"><span className="docs-index__number">0{index + 1}</span><div><p className="mono-label">{component.category}</p><h2>{component.name}</h2><p>{component.description}</p></div><ArrowUpRight aria-hidden="true" size={17} /></Link>)}</div></div></main>
   );
 }

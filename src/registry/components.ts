@@ -1,246 +1,102 @@
-import type { PhysicsConfig } from "@/lib/physics/config";
+import type { SpringPhysics } from "@/lib/motion/springs";
 
-export type PropRow = {
-  name: string;
-  type: string;
-  defaultValue: string;
-  description: string;
-};
+export type PropRow = { name: string; type: string; defaultValue: string; description: string };
 
 export type ComponentMeta = {
   slug: string;
   name: string;
   shortName: string;
   description: string;
-  category: "Motion" | "Matter";
+  category: "Controls" | "Feedback" | "Overlays" | "Gestures" | "Forms";
   color: string;
   file: string;
   dependencies: string[];
-  physics: Partial<PhysicsConfig>;
+  physics: SpringPhysics;
   props: PropRow[];
   accessibility: string[];
+  checklist: string[];
   related: string[];
 };
 
 export const components: ComponentMeta[] = [
   {
-    slug: "elastic-button",
-    name: "Elastic Button",
-    shortName: "Button",
-    description: "A button with a soft press, a springy release, and an optional magnetic pull.",
-    category: "Motion",
-    color: "bg-peach",
-    file: "elastic-button.tsx",
-    dependencies: ["motion"],
-    physics: { bounce: 0.65 },
+    slug: "press-button", name: "Press Button", shortName: "PressButton",
+    description: "A physical key for actions that need clear depth, status, and intent.", category: "Controls", color: "accent",
+    file: "press-button.tsx", dependencies: ["motion", "@radix-ui/react-slot"], physics: "snappy",
     props: [
-      {
-        name: "variant",
-        type: '"solid" | "outline" | "ghost"',
-        defaultValue: '"solid"',
-        description: "Visual treatment.",
-      },
-      {
-        name: "size",
-        type: '"sm" | "md" | "lg"',
-        defaultValue: '"md"',
-        description: "Touch target and padding.",
-      },
-      {
-        name: "magnetic",
-        type: "boolean",
-        defaultValue: "false",
-        description: "Pull toward a nearby pointer.",
-      },
-      { name: "stiffness", type: "number", defaultValue: "420", description: "Spring stiffness." },
-      { name: "damping", type: "number", defaultValue: "24", description: "Spring damping." },
+      { name: "variant", type: '"solid" | "outline" | "ghost" | "danger"', defaultValue: '"solid"', description: "Visual and semantic tone." },
+      { name: "status", type: '"idle" | "loading" | "success" | "error"', defaultValue: '"idle"', description: "Controlled async state." },
+      { name: "holdToConfirm", type: "boolean", defaultValue: "false", description: "Require an uninterrupted 800ms hold." },
+      { name: "magnetic", type: "boolean", defaultValue: "false", description: "Pull toward a nearby pointer." },
+      { name: "physics", type: "SpringPhysics", defaultValue: '"snappy"', description: "Named preset or custom spring." },
     ],
-    accessibility: [
-      "Uses a native button element and keeps the disabled state still.",
-      "Reduced motion removes the spring without removing the action.",
-      "Focus rings remain visible against both themes.",
-    ],
-    related: ["bouncy-modal", "draggable-card-stack"],
+    accessibility: ["Uses a native button by default with Space and Enter support.", "Loading disables the action and exposes aria-busy.", "Hold-to-confirm has the same keyboard path as pointer input."],
+    checklist: ["Interrupt a press with another click.", "Move slowly and quickly across the magnetic field.", "Hold, release early, then hold until confirmation.", "Try status changes with reduced motion enabled."], related: ["drop-toast", "bouncy-modal"],
   },
   {
-    slug: "gravity-toast",
-    name: "Gravity Toast",
-    shortName: "Toast",
-    description:
-      "Notifications that fall into a small stack, collide, and politely get out of the way.",
-    category: "Matter",
-    color: "bg-lime",
-    file: "gravity-toast.tsx",
-    dependencies: ["matter-js"],
-    physics: { gravity: 1.05, bounce: 0.22, friction: 0.38 },
+    slug: "drop-toast", name: "Drop Toast", shortName: "Toaster",
+    description: "A notification layer that lands at the edge, stacks clearly, and gives time back on hover.", category: "Feedback", color: "orange",
+    file: "drop-toast.tsx", dependencies: ["motion"], physics: "bouncy",
     props: [
-      {
-        name: "title",
-        type: "string",
-        defaultValue: "required",
-        description: "Short notification title.",
-      },
-      {
-        name: "description",
-        type: "string",
-        defaultValue: "—",
-        description: "Optional supporting copy.",
-      },
-      {
-        name: "tone",
-        type: '"info" | "success" | "error"',
-        defaultValue: '"info"',
-        description: "Visual and live-region urgency.",
-      },
-      {
-        name: "duration",
-        type: "number",
-        defaultValue: "4200",
-        description: "Time visible in milliseconds.",
-      },
+      { name: "position", type: '"top-center" | "top-right" | "bottom-center" | "bottom-right"', defaultValue: '"top-center"', description: "Viewport anchor." },
+      { name: "duration", type: "number", defaultValue: "5000", description: "Timer in milliseconds." },
+      { name: "action", type: "{ label, onClick }", defaultValue: "—", description: "Optional recovery action." },
+      { name: "dismissible", type: "boolean", defaultValue: "true", description: "Allow close, Escape, and swipe." },
     ],
-    accessibility: [
-      "Uses polite status announcements, with assertive error announcements.",
-      "Dismiss buttons are real buttons with labels.",
-      "The stage is pointer-transparent so it cannot steal page scrolling.",
-    ],
-    related: ["falling-tags", "bouncy-modal"],
+    accessibility: ["Announces status politely and errors assertively.", "Hover and focus pause the timer.", "Actions, close buttons, and Escape remain keyboard accessible."],
+    checklist: ["Interrupt the entrance with a swipe.", "Flick fast, then drag slowly and release before the threshold.", "Hover the stack and verify timers pause.", "Try an Undo action and reduced motion."], related: ["press-button", "swipe-row"],
   },
   {
-    slug: "draggable-card-stack",
-    name: "Draggable Card Stack",
-    shortName: "Card Stack",
-    description: "A top card you can drag, fling, keep, dismiss, or steer with arrow keys.",
-    category: "Motion",
-    color: "bg-lilac",
-    file: "draggable-card-stack.tsx",
-    dependencies: ["motion"],
-    physics: { bounce: 0.5 },
+    slug: "bouncy-modal", name: "Bouncy Modal", shortName: "BouncyModal",
+    description: "A focused dialog with a weighted entrance, continuous exit, and an unsaved-changes nope.", category: "Overlays", color: "violet",
+    file: "bouncy-modal.tsx", dependencies: ["motion", "@radix-ui/react-dialog"], physics: "bouncy",
     props: [
-      {
-        name: "items",
-        type: "{ id: string; content: ReactNode }[]",
-        defaultValue: "required",
-        description: "Cards, ordered top-first.",
-      },
-      {
-        name: "onSwipe",
-        type: "(id, direction) => void",
-        defaultValue: "—",
-        description: "Called after a card leaves.",
-      },
-      {
-        name: "threshold",
-        type: "number",
-        defaultValue: "120",
-        description: "Distance threshold in pixels.",
-      },
-      {
-        name: "physics",
-        type: "{ stiffness, damping }",
-        defaultValue: "—",
-        description: "Return spring settings.",
-      },
+      { name: "from", type: '"trigger" | "top" | "bottom"', defaultValue: '"trigger"', description: "Entrance origin." },
+      { name: "dismissible", type: "boolean", defaultValue: "true", description: "Outside and drag dismissal." },
+      { name: "physics", type: "SpringPhysics", defaultValue: '"bouncy"', description: "Entrance and exit spring." },
+      { name: "title", type: "string", defaultValue: "required", description: "Accessible dialog title." },
     ],
-    accessibility: [
-      "The stack is a focusable region with ArrowLeft and ArrowRight alternatives.",
-      "Dismiss, Keep, and Undo buttons work without a pointer.",
-      "Touch dragging is limited to the card, not the page.",
-    ],
-    related: ["elastic-button", "bouncy-modal"],
+    accessibility: ["Radix supplies focus trapping, Escape, aria, and scroll locking.", "Dismissible false keeps focus in the form and gives a visible wobble.", "Reduced motion fades without removing semantics or close controls."],
+    checklist: ["Open then press Escape mid-entrance.", "Close from the button and click outside.", "Drag down slowly, then flick quickly.", "Open with dismissible false and try outside plus reduced motion."], related: ["snap-sheet", "press-button"],
   },
   {
-    slug: "falling-tags",
-    name: "Falling Tags",
-    shortName: "Tags",
-    description: "Pill-shaped labels that tumble into a box, pile up, and remain draggable.",
-    category: "Matter",
-    color: "bg-sky",
-    file: "falling-tags.tsx",
-    dependencies: ["matter-js"],
-    physics: { gravity: 1, bounce: 0.5, friction: 0.1 },
+    slug: "snap-sheet", name: "Snap Sheet", shortName: "SnapSheet",
+    description: "A bottom sheet or right drawer that snaps to useful reading heights instead of fighting scroll.", category: "Overlays", color: "blue",
+    file: "snap-sheet.tsx", dependencies: ["motion", "@radix-ui/react-dialog"], physics: "natural",
     props: [
-      {
-        name: "items",
-        type: "string[] | FallingTag[]",
-        defaultValue: "required",
-        description: "Labels, optionally with colors.",
-      },
-      {
-        name: "height",
-        type: "number",
-        defaultValue: "280",
-        description: "Stage height in pixels.",
-      },
-      {
-        name: "onTagClick",
-        type: "(label) => void",
-        defaultValue: "—",
-        description: "Called when a tag is tapped.",
-      },
-      {
-        name: "physics",
-        type: "Partial<PhysicsConfig>",
-        defaultValue: "—",
-        description: "Gravity and collision settings.",
-      },
+      { name: "snapPoints", type: "(string | number)[]", defaultValue: '["30%", "60%", "100%"]', description: "Available heights or widths." },
+      { name: "defaultSnap", type: "number | SnapPoint", defaultValue: "1", description: "Initial point." },
+      { name: "side", type: '"bottom" | "right"', defaultValue: '"bottom"', description: "Responsive presentation." },
+      { name: "physics", type: "SpringPhysics", defaultValue: '"natural"', description: "Snap settle spring." },
     ],
-    accessibility: [
-      "Tag labels stay as real text inside buttons.",
-      "Each tag is keyboard focusable and clickable.",
-      "Reduced motion renders a normal wrapping chip list.",
-    ],
-    related: ["gravity-toast", "draggable-card-stack"],
+    accessibility: ["Radix handles dialog semantics and focus management.", "Content scrolls independently; the header is the drag handle.", "Escape, backdrop, close button, and drag-down all close."],
+    checklist: ["Drag slowly across each snap point.", "Flick up and down to skip a point.", "Scroll content and then drag the header.", "Try side right, keyboard Escape, and reduced motion."], related: ["bouncy-modal", "tag-input"],
   },
   {
-    slug: "bouncy-modal",
-    name: "Bouncy Modal",
-    shortName: "Modal",
-    description:
-      "An accessible Radix dialog that opens with weight and can be pulled down to close.",
-    category: "Motion",
-    color: "bg-peach",
-    file: "bouncy-modal.tsx",
-    dependencies: ["motion", "@radix-ui/react-dialog"],
-    physics: { bounce: 0.7 },
+    slug: "swipe-row", name: "Swipe Row", shortName: "SwipeRow",
+    description: "An inbox-grade row that reveals archive and delete without hiding the keyboard path.", category: "Gestures", color: "green",
+    file: "swipe-row.tsx", dependencies: ["motion"], physics: "natural",
     props: [
-      {
-        name: "open",
-        type: "boolean",
-        defaultValue: "required",
-        description: "Controlled open state.",
-      },
-      {
-        name: "onOpenChange",
-        type: "(open) => void",
-        defaultValue: "required",
-        description: "Controlled state callback.",
-      },
-      {
-        name: "title",
-        type: "string",
-        defaultValue: "required",
-        description: "Accessible dialog title.",
-      },
-      {
-        name: "description",
-        type: "string",
-        defaultValue: "—",
-        description: "Optional accessible description.",
-      },
-      {
-        name: "physics",
-        type: "{ stiffness, damping, dismissThreshold }",
-        defaultValue: "—",
-        description: "Spring and drag settings.",
-      },
+      { name: "actions", type: "SwipeAction[]", defaultValue: "required", description: "Actions revealed behind the row." },
+      { name: "onCommit", type: "() => void", defaultValue: "—", description: "Called after a full destructive swipe." },
+      { name: "commitThreshold", type: "number", defaultValue: "0.7", description: "Fraction of action width to commit." },
+      { name: "physics", type: "SpringPhysics", defaultValue: '"natural"', description: "Open and close spring." },
     ],
-    accessibility: [
-      "Radix supplies focus trapping, Escape handling, and dialog semantics.",
-      "The close control has an explicit accessible name.",
-      "Reduced motion keeps the dialog static and fully functional.",
+    accessibility: ["A focused row responds to Enter, Space, and Delete.", "Actions are real buttons and are only tabbable when visible.", "Results are announced through a polite live region."],
+    checklist: ["Open with a slow drag and release early.", "Flick quickly to reveal and commit.", "Use the action menu and keyboard Delete.", "Interrupt the row while it is settling."], related: ["drop-toast", "snap-sheet"],
+  },
+  {
+    slug: "tag-input", name: "Tag Input", shortName: "TagInput",
+    description: "A form-ready chip field for labels, skills, emails, and any list that needs editing.", category: "Forms", color: "yellow",
+    file: "tag-input.tsx", dependencies: ["motion"], physics: "playful",
+    props: [
+      { name: "value", type: "string[]", defaultValue: "—", description: "Controlled tag values." },
+      { name: "maxTags", type: "number", defaultValue: "Infinity", description: "Maximum number of tags." },
+      { name: "validateTag", type: "(tag) => boolean | string", defaultValue: "—", description: "Validation callback." },
+      { name: "suggestions", type: "string[]", defaultValue: "[]", description: "Optional filtered suggestions." },
     ],
-    related: ["elastic-button", "gravity-toast"],
+    accessibility: ["Uses a labelled native input and list semantics for chips.", "Enter, comma, Backspace, paste, and remove buttons work without drag.", "Validation errors use an alert region and aria-invalid."],
+    checklist: ["Add with Enter, comma, and a comma-separated paste.", "Drag slowly and quickly to reorder.", "Remove the last tag with Backspace.", "Try duplicate, max-count, invalid, and reduced-motion states."], related: ["snap-sheet", "press-button"],
   },
 ];
 

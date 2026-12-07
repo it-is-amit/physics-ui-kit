@@ -1,140 +1,18 @@
 "use client";
 
+import { Archive, Trash2 } from "lucide-react";
 import { useState } from "react";
-import {
-  BouncyModal,
-  DraggableCardStack,
-  ElasticButton,
-  FallingTags,
-  toast,
-} from "@/components/kit";
+import { BouncyModal, PressButton, SnapSheet, SwipeRow, TagInput, toast } from "@/components/kit";
 import { DemoStage } from "@/components/site/demo-stage";
 import { PhysicsControls } from "@/components/site/physics-controls";
-import {
-  clampPhysicsConfig,
-  DEFAULT_PHYSICS_CONFIG,
-  type PhysicsConfig,
-} from "@/lib/physics/config";
+import { SPRING_PRESETS, type SpringConfig } from "@/lib/motion/springs";
 
 export function PlaygroundClient() {
-  const [config, setConfig] = useState<PhysicsConfig>(DEFAULT_PHYSICS_CONFIG);
-  const [resetKey, setResetKey] = useState(0);
+  const [physics, setPhysics] = useState<SpringConfig>({ ...SPRING_PRESETS.natural });
   const [modalOpen, setModalOpen] = useState(false);
-  const [spring, setSpring] = useState({ stiffness: 420, damping: 24 });
-
-  function reset() {
-    setConfig(DEFAULT_PHYSICS_CONFIG);
-    setSpring({ stiffness: 420, damping: 24 });
-    setModalOpen(false);
-    setResetKey((key) => key + 1);
-  }
-
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="grid gap-6">
-        <DemoStage onReset={reset}>
-          <div className="grid w-full gap-5 sm:grid-cols-2">
-            <div className="rounded-[20px] border-2 border-ink/15 bg-peach p-5">
-              <p className="text-xs font-black uppercase tracking-[0.14em]">Motion</p>
-              <ElasticButton
-                className="mt-12"
-                magnetic
-                stiffness={spring.stiffness}
-                damping={spring.damping}
-              >
-                Elastic button
-              </ElasticButton>
-            </div>
-            <div className="rounded-[20px] border-2 border-ink/15 bg-lime p-5">
-              <p className="text-xs font-black uppercase tracking-[0.14em]">Toast</p>
-              <ElasticButton
-                className="mt-12"
-                variant="outline"
-                onClick={() =>
-                  toast({
-                    title: "Hello from the sandbox",
-                    description: "Physics is a setting, not a personality.",
-                    tone: "info",
-                  })
-                }
-              >
-                Drop a toast
-              </ElasticButton>
-            </div>
-          </div>
-        </DemoStage>
-        <DemoStage onReset={reset}>
-          <div className="grid w-full gap-6 lg:grid-cols-2">
-            <div>
-              <p className="mb-4 text-xs font-black uppercase tracking-[0.14em]">Card stack</p>
-              <DraggableCardStack
-                key={resetKey}
-                items={[
-                  {
-                    id: "one",
-                    content: (
-                      <div>
-                        <span className="text-5xl">🪩</span>
-                        <p className="display mt-3 text-2xl font-black">Disco mode</p>
-                        <p className="mt-2 text-sm text-muted">Drag this card away.</p>
-                      </div>
-                    ),
-                  },
-                  {
-                    id: "two",
-                    content: (
-                      <div>
-                        <span className="text-5xl">🫧</span>
-                        <p className="display mt-3 text-2xl font-black">Bubble up</p>
-                        <p className="mt-2 text-sm text-muted">The next one has arrived.</p>
-                      </div>
-                    ),
-                  },
-                ]}
-                onSwipe={(id, direction) =>
-                  toast({ title: `${id} went ${direction}`, tone: "success", duration: 1600 })
-                }
-                physics={spring}
-              />
-            </div>
-            <div>
-              <p className="mb-4 text-xs font-black uppercase tracking-[0.14em]">Tags</p>
-              <FallingTags
-                key={resetKey}
-                items={["Play", "Pause", "Fling", "Settle", "Repeat"]}
-                height={300}
-                physics={config}
-                onTagClick={(label) =>
-                  toast({ title: `You found ${label}`, tone: "info", duration: 1600 })
-                }
-              />
-            </div>
-          </div>
-        </DemoStage>
-        <DemoStage onReset={reset}>
-          <BouncyModal
-            open={modalOpen}
-            onOpenChange={setModalOpen}
-            trigger={<ElasticButton variant="outline">Open bouncy modal</ElasticButton>}
-            title="One global dial"
-            description="This playground gives every toy the same set of knobs."
-            physics={{ ...spring, dismissThreshold: 120 }}
-          >
-            <p className="text-sm leading-7 text-muted">
-              The backdrop fades. Focus stays in the dialog. Dragging down past the line dismisses
-              it.
-            </p>
-          </BouncyModal>
-        </DemoStage>
-      </div>
-      <PhysicsControls
-        config={config}
-        onChange={(next) => setConfig((current) => clampPhysicsConfig(next, current))}
-        onReset={reset}
-        controls={["gravity", "bounce", "friction", "airFriction"]}
-        spring={spring}
-        onSpringChange={(next) => setSpring((current) => ({ ...current, ...next }))}
-      />
-    </div>
-  );
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [tags, setTags] = useState(["Motion", "A11y"]);
+  const [key, setKey] = useState(0);
+  function reset() { setPhysics({ ...SPRING_PRESETS.natural }); setModalOpen(false); setSheetOpen(false); setTags(["Motion", "A11y"]); setKey((current) => current + 1); }
+  return <div className="playground-layout"><div className="playground-demos"><DemoStage onReset={reset}><div className="playground-stack"><p className="mono-label">PressButton + DropToast</p><PressButton magnetic physics={physics} onClick={() => toast.success("A useful notification", { description: "It can be interrupted, paused, or dismissed." })}>Trigger a toast</PressButton><p className="demo-caption">Move toward the button for a subtle pull, then interrupt the release.</p></div></DemoStage><DemoStage onReset={reset}><div className="playground-stack"><p className="mono-label">SwipeRow</p><SwipeRow key={key} physics={physics} actions={[{ label: "Archive", icon: <Archive size={15} />, tone: "accent", onAction: () => toast.success("Archived") }, { label: "Delete", icon: <Trash2 size={15} />, tone: "danger", onAction: () => toast.error("Deleted") }]} onCommit={() => toast.error("Row committed")}><div className="inbox-row-copy"><b>One row, several paths</b><span>Swipe, open the menu, press Delete, or use Enter.</span></div></SwipeRow></div></DemoStage><DemoStage onReset={reset}><div className="playground-stack"><p className="mono-label">TagInput + overlays</p><TagInput value={tags} onChange={setTags} suggestions={["TypeScript", "Keyboard", "Springs"]} /><div className="playground-actions"><PressButton variant="outline" onClick={() => setSheetOpen(true)}>Open sheet</PressButton><PressButton variant="outline" onClick={() => setModalOpen(true)}>Open modal</PressButton></div></div></DemoStage></div><PhysicsControls physics={physics} onChange={(next) => setPhysics((current) => ({ ...current, ...next }))} onReset={reset} /><BouncyModal open={modalOpen} onOpenChange={setModalOpen} title="A focused modal" description="The exit is animated before the dialog unmounts." physics={physics}><p className="modal-demo-copy">Try Escape, outside click, or drag down. When dismissible is false, the same surface can wobble instead of losing your draft.</p></BouncyModal><SnapSheet open={sheetOpen} onOpenChange={setSheetOpen} title="A useful sheet" description="Scroll the content, drag the handle, or press Escape." physics={physics}><div className="sheet-demo-copy"><p>Snap points are percentages or pixels. Release velocity chooses the next useful point.</p><p>Normal touch scrolling stays available in the content area.</p></div></SnapSheet></div>;
 }
