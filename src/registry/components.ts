@@ -21,7 +21,7 @@ export type ComponentMeta = {
 export const components: ComponentMeta[] = [
   {
     slug: "press-button", name: "Press Button", shortName: "PressButton",
-    description: "A physical key for actions that need clear depth, status, and intent.", category: "Controls", color: "accent",
+    description: "A tactile action button for save, publish, confirm, and destructive workflows.", category: "Controls", color: "accent",
     file: "press-button.tsx", dependencies: ["motion", "@radix-ui/react-slot"], physics: "snappy",
     props: [
       { name: "variant", type: '"solid" | "outline" | "ghost" | "danger"', defaultValue: '"solid"', description: "Visual and semantic tone." },
@@ -34,8 +34,8 @@ export const components: ComponentMeta[] = [
     checklist: ["Interrupt a press with another click.", "Move slowly and quickly across the magnetic field.", "Hold, release early, then hold until confirmation.", "Try status changes with reduced motion enabled."], related: ["drop-toast", "bouncy-modal"],
   },
   {
-    slug: "drop-toast", name: "Drop Toast", shortName: "Toaster",
-    description: "A notification layer that lands at the edge, stacks clearly, and gives time back on hover.", category: "Feedback", color: "orange",
+    slug: "drop-toast", name: "Toast", shortName: "Toaster",
+    description: "Recoverable feedback for saves, uploads, errors, and background work without blocking the task.", category: "Feedback", color: "orange",
     file: "drop-toast.tsx", dependencies: ["motion"], physics: "bouncy",
     props: [
       { name: "position", type: '"top-center" | "top-right" | "bottom-center" | "bottom-right"', defaultValue: '"top-center"', description: "Viewport anchor." },
@@ -48,7 +48,7 @@ export const components: ComponentMeta[] = [
   },
   {
     slug: "bouncy-modal", name: "Bouncy Modal", shortName: "BouncyModal",
-    description: "A focused dialog with a weighted entrance, continuous exit, and an unsaved-changes nope.", category: "Overlays", color: "violet",
+    description: "A focused dialog for invites, confirmations, and short forms that should not lose their place.", category: "Overlays", color: "violet",
     file: "bouncy-modal.tsx", dependencies: ["motion", "@radix-ui/react-dialog"], physics: "bouncy",
     props: [
       { name: "from", type: '"trigger" | "top" | "bottom"', defaultValue: '"trigger"', description: "Entrance origin." },
@@ -61,7 +61,7 @@ export const components: ComponentMeta[] = [
   },
   {
     slug: "snap-sheet", name: "Snap Sheet", shortName: "SnapSheet",
-    description: "A bottom sheet or right drawer that snaps to useful reading heights instead of fighting scroll.", category: "Overlays", color: "blue",
+    description: "A detail surface for mobile and desktop that reveals context without taking users away from the task.", category: "Overlays", color: "blue",
     file: "snap-sheet.tsx", dependencies: ["motion", "@radix-ui/react-dialog"], physics: "natural",
     props: [
       { name: "snapPoints", type: "(string | number)[]", defaultValue: '["30%", "60%", "100%"]', description: "Available heights or widths." },
@@ -74,7 +74,7 @@ export const components: ComponentMeta[] = [
   },
   {
     slug: "swipe-row", name: "Swipe Row", shortName: "SwipeRow",
-    description: "An inbox-grade row that reveals archive and delete without hiding the keyboard path.", category: "Gestures", color: "green",
+    description: "An inbox-grade list row for archive, delete, pin, and snooze actions on touch or keyboard.", category: "Gestures", color: "green",
     file: "swipe-row.tsx", dependencies: ["motion"], physics: "natural",
     props: [
       { name: "actions", type: "SwipeAction[]", defaultValue: "required", description: "Actions revealed behind the row." },
@@ -87,7 +87,7 @@ export const components: ComponentMeta[] = [
   },
   {
     slug: "tag-input", name: "Tag Input", shortName: "TagInput",
-    description: "A form-ready chip field for labels, skills, emails, and any list that needs editing.", category: "Forms", color: "yellow",
+    description: "A form-ready recipient, label, and filter field with validation, suggestions, paste, and reorder.", category: "Forms", color: "yellow",
     file: "tag-input.tsx", dependencies: ["motion"], physics: "playful",
     props: [
       { name: "value", type: "string[]", defaultValue: "—", description: "Controlled tag values." },

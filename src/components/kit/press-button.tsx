@@ -2,7 +2,7 @@
 
 import { Slot } from "@radix-ui/react-slot";
 import { AlertCircle, Check, LoaderCircle } from "lucide-react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import {
   forwardRef,
   useCallback,
@@ -110,6 +110,16 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
   const springX = useSpring(x, spring);
   const springY = useSpring(y, spring);
   const springRotate = useSpring(rotate, spring);
+  const pressAmount = useMotionValue(0);
+  const springPress = useSpring(pressAmount, { stiffness: 720, damping: 26, mass: 0.7, restDelta: 0.001, restSpeed: 0.001 });
+  const shapeX = useTransform([springPress, springX], (values) => {
+    const [pressed, offsetX] = values as number[];
+    return 1 + pressed * 0.028 + offsetX * 0.0015;
+  });
+  const shapeY = useTransform([springPress, springX], (values) => {
+    const [pressed, offsetX] = values as number[];
+    return 1 - pressed * 0.065 - offsetX * 0.001;
+  });
   const [holdProgress, setHoldProgress] = useState(0);
   const holdTimer = useRef<number | null>(null);
   const holdInterval = useRef<number | null>(null);
@@ -151,6 +161,10 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
 
   useEffect(() => clearHold, [clearHold]);
 
+  function setPressed(value: number) {
+    if (!reducedMotion) pressAmount.set(value);
+  }
+
   function handlePointerMove(event: PointerEvent<HTMLButtonElement>) {
     if (magnetic && !reducedMotion) {
       const offset = pointerOffset(event);
@@ -167,17 +181,23 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (holdToConfirm && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();
-      startHold();
+    if (event.key === "Enter" || event.key === " ") {
+      setPressed(1);
+      if (holdToConfirm) {
+        event.preventDefault();
+        startHold();
+      }
     }
     onKeyDown?.(event);
   }
 
   function handleKeyUp(event: KeyboardEvent<HTMLButtonElement>) {
-    if (holdToConfirm && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();
-      finishHold();
+    if (event.key === "Enter" || event.key === " ") {
+      setPressed(0);
+      if (holdToConfirm) {
+        event.preventDefault();
+        finishHold();
+      }
     }
     onKeyUp?.(event);
   }
@@ -209,18 +229,22 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
     },
     onPointerMove: handlePointerMove,
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+      setPressed(1);
       startHold();
       onPointerDown?.(event);
     },
     onPointerUp: (event: PointerEvent<HTMLButtonElement>) => {
+      setPressed(0);
       finishHold();
       onPointerUp?.(event);
     },
     onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => {
+      setPressed(0);
       finishHold();
       onPointerCancel?.(event);
     },
     onPointerLeave: (event: PointerEvent<HTMLButtonElement>) => {
+      setPressed(0);
       resetPointer();
       finishHold();
       onPointerLeave?.(event);
@@ -249,9 +273,9 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
   return (
     <motion.button
       {...commonProps}
-      style={{ x: magnetic ? springX : undefined, y: magnetic ? springY : undefined, rotate: magnetic ? springRotate : undefined }}
+      style={{ x: magnetic ? springX : undefined, y: magnetic ? springY : undefined, rotate: magnetic ? springRotate : undefined, scaleX: shapeX, scaleY: shapeY }}
       animate={{ x: magnetic ? undefined : 0, y: magnetic ? undefined : 0, rotate: magnetic ? undefined : 0 }}
-      whileTap={{ y: 3, scaleY: 0.94, scaleX: 1.015 }}
+      whileTap={{ y: 2 }}
       transition={springTransition(physics, "snappy")}
     >
       {content}

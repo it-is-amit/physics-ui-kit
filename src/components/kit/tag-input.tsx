@@ -1,6 +1,6 @@
 "use client";
 
-import { Reorder, motion, type Transition } from "motion/react";
+import { AnimatePresence, Reorder, motion, type Transition } from "motion/react";
 import { X } from "lucide-react";
 import { useId, useMemo, useRef, useState, type ClipboardEvent, type InputHTMLAttributes, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
@@ -117,22 +117,28 @@ export function TagInput({
         role="list"
         aria-label="Selected tags"
       >
-        {tags.map((tag, index) => (
-          <Reorder.Item
-            key={`${tag}-${index}`}
-            value={tag}
-            as="span"
-            dragListener={!reducedMotion}
-            transition={transition}
-            className="tag-input__tag"
-            role="listitem"
-          >
-            <span>{tag}</span>
-            <button type="button" aria-label={`Remove ${tag}`} onClick={() => remove(index)} disabled={disabled} className="tag-input__remove">
-              <X aria-hidden="true" size={13} />
-            </button>
-          </Reorder.Item>
-        ))}
+        <AnimatePresence initial={false} mode="popLayout">
+          {tags.map((tag, index) => (
+            <Reorder.Item
+              key={`${tag}-${index}`}
+              value={tag}
+              as="span"
+              layout="position"
+              dragListener={!reducedMotion}
+              transition={transition}
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -24, scaleX: 0.82, scaleY: 1.16, rotate: -4 }}
+              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scaleX: 1, scaleY: 1, rotate: 0 }}
+              whileDrag={reducedMotion ? undefined : { scaleX: 1.06, scaleY: 0.9, rotate: 2, zIndex: 2 }}
+              className="tag-input__tag"
+              role="listitem"
+            >
+              <span>{tag}</span>
+              <button type="button" aria-label={`Remove ${tag}`} onClick={() => remove(index)} disabled={disabled} className="tag-input__remove">
+                <X aria-hidden="true" size={13} />
+              </button>
+            </Reorder.Item>
+          ))}
+        </AnimatePresence>
         <input
           ref={inputRef}
           {...inputProps}

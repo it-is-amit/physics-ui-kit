@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion, type PanInfo } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type PanInfo } from "motion/react";
 import { X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -38,6 +38,9 @@ export function BouncyModal({
   const [present, setPresent] = useState(open);
   const [closing, setClosing] = useState(false);
   const [wobble, setWobble] = useState(0);
+  const dragAmount = useMotionValue(0);
+  const jellyX = useSpring(useTransform(dragAmount, [-1, 0, 1], [1.018, 1, 0.982]), { stiffness: 540, damping: 24, mass: 0.8, restDelta: 0.001, restSpeed: 0.001 });
+  const jellyY = useSpring(useTransform(dragAmount, [-1, 0, 1], [0.982, 1, 1.018]), { stiffness: 540, damping: 24, mass: 0.8, restDelta: 0.001, restSpeed: 0.001 });
   const entranceY = from === "top" ? -80 : from === "bottom" ? 80 : 18;
 
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -104,19 +107,24 @@ export function BouncyModal({
                   drag={reducedMotion ? false : "y"}
                   dragConstraints={{ top: 0, bottom: 0 }}
                   dragElastic={{ top: 0.05, bottom: 0.6 }}
+                  onDrag={(_event, info: PanInfo) => {
+                    if (!reducedMotion) dragAmount.set(Math.max(-1, Math.min(1, info.offset.y / 140)));
+                  }}
                   onDragEnd={(_event, info: PanInfo) => {
+                    dragAmount.set(0);
                     if (info.offset.y > 120 || info.velocity.y > 500) requestClose();
                   }}
-                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: entranceY, rotate: -2 }}
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: entranceY, rotate: -0.6 }}
                   animate={
                     reducedMotion
                       ? { opacity: closing ? 0 : 1 }
                       : closing
-                        ? { opacity: 0, scale: 0.72, y: 48, rotate: 1 }
+                        ? { opacity: 0, scale: 0.97, y: 48, rotate: 0.4 }
                         : { opacity: 1, scale: 1, y: 0, rotate: 0 }
                   }
                   transition={reducedMotion ? { duration: 0.01 } : springTransition(physics, "bouncy")}
                   onAnimationComplete={finishExit}
+                  style={{ scaleX: reducedMotion ? undefined : jellyX, scaleY: reducedMotion ? undefined : jellyY }}
                   className={cn("bouncy-modal", !reducedMotion && "bouncy-modal--draggable", className)}
                   data-wobble={wobble}
                 >

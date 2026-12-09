@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion, useDragControls, type PanInfo } from "motion/react";
+import { AnimatePresence, motion, useDragControls, useMotionValue, useSpring, useTransform, type PanInfo } from "motion/react";
 import { X } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -59,6 +59,9 @@ export function SnapSheet({
   const [snapIndex, setSnapIndex] = useState(() => defaultIndex(snapPoints, defaultSnap));
   const [present, setPresent] = useState(open);
   const [closing, setClosing] = useState(false);
+  const dragAmount = useMotionValue(0);
+  const shapeX = useSpring(useTransform(dragAmount, [-1, 0, 1], side === "bottom" ? [1.02, 1, 1.02] : [0.985, 1, 1.015]), { stiffness: 520, damping: 25, mass: 0.8, restDelta: 0.001, restSpeed: 0.001 });
+  const shapeY = useSpring(useTransform(dragAmount, [-1, 0, 1], side === "bottom" ? [0.985, 1, 0.985] : [1.015, 1, 0.985]), { stiffness: 520, damping: 25, mass: 0.8, restDelta: 0.001, restSpeed: 0.001 });
   const points = useMemo(
     () => snapPoints.map((point) => pointToPixels(point, side === "bottom" ? viewport.height || 720 : viewport.width || 1024)),
     [side, snapPoints, viewport.height, viewport.width],
@@ -142,13 +145,22 @@ export function SnapSheet({
                   dragListener={false}
                   dragConstraints={side === "bottom" ? { top: 0, bottom: 0 } : { left: 0, right: 0 }}
                   dragElastic={0.2}
-                  onDragEnd={(_event, info) => settleFromDrag(info)}
+                  onDrag={(_event, info) => {
+                    if (!reducedMotion) {
+                      const movement = side === "bottom" ? info.offset.y : info.offset.x;
+                      dragAmount.set(Math.max(-1, Math.min(1, movement / 140)));
+                    }
+                  }}
+                  onDragEnd={(_event, info) => {
+                    dragAmount.set(0);
+                    settleFromDrag(info);
+                  }}
                   initial={reducedMotion ? { opacity: 0 } : { opacity: 0, [side === "bottom" ? "y" : "x"]: offset + 80 }}
                   animate={reducedMotion ? { opacity: closing ? 0 : 1 } : { opacity: closing ? 0 : 1, [side === "bottom" ? "y" : "x"]: closing ? offset + 90 : offset }}
                   transition={reducedMotion ? { duration: 0.01 } : springTransition(physics, "natural")}
                   onAnimationComplete={finishExit}
+                  style={{ scaleX: reducedMotion ? undefined : shapeX, scaleY: reducedMotion ? undefined : shapeY, "--sheet-size": `${currentPoint}px` } as CSSProperties}
                   className={cn("snap-sheet", `snap-sheet--${side}`, className)}
-                  style={{ "--sheet-size": `${currentPoint}px` } as CSSProperties}
                 >
                   <div
                     className="snap-sheet__handle-area"

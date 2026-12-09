@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, type PanInfo } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -127,6 +127,10 @@ type ToastCardProps = {
 function ToastCard({ item, index, expanded, position, reducedMotion, onDismiss }: ToastCardProps) {
   const [paused, setPaused] = useState(false);
   const [remaining, setRemaining] = useState(item.duration);
+  const dragX = useMotionValue(0);
+  const squashX = useTransform(dragX, [-180, 0, 180], [1.04, 1, 1.04]);
+  const squashY = useTransform(dragX, [-180, 0, 180], [0.96, 1, 0.96]);
+  const dragRotate = useTransform(dragX, [-180, 0, 180], [-2.5, 0, 2.5]);
   const lastTick = useRef(0);
   const isFiniteDuration = Number.isFinite(item.duration) && item.duration > 0;
   const entrance = position.startsWith("bottom") ? 90 : -90;
@@ -168,11 +172,11 @@ function ToastCard({ item, index, expanded, position, reducedMotion, onDismiss }
   return (
     <motion.article
       layout
-      drag={reducedMotion ? false : true}
-      dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
-      dragElastic={0.18}
+      drag={reducedMotion ? false : "x"}
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.2}
       onDragEnd={handleDragEnd}
-      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: entrance, rotate: stackDirection * -3, scale: 0.96 }}
+      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: entrance, rotate: stackDirection * -1.2, scale: 0.97 }}
       animate={
         reducedMotion
           ? { opacity: 1 }
@@ -183,7 +187,10 @@ function ToastCard({ item, index, expanded, position, reducedMotion, onDismiss }
               rotate: 0,
             }
       }
+      exit={{ opacity: 0, transition: { duration: reducedMotion ? 0.01 : 0.12 } }}
       transition={springTransition(item.physics ?? "bouncy", "bouncy")}
+      style={{ zIndex: 30 - index, x: dragX, scaleX: squashX, scaleY: squashY, rotate: dragRotate }}
+      whileTap={reducedMotion ? undefined : { scaleX: 1.015, scaleY: 0.985 }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -198,7 +205,6 @@ function ToastCard({ item, index, expanded, position, reducedMotion, onDismiss }
       role={item.tone === "error" ? "alert" : "status"}
       aria-live={item.tone === "error" ? "assertive" : "polite"}
       className={cn("drop-toast", `drop-toast--${item.tone}`, index > 0 && "drop-toast--stacked")}
-      style={{ zIndex: 30 - index }}
     >
       <span aria-hidden="true" className="drop-toast__tone" />
       <div className="drop-toast__body">

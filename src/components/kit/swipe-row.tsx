@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { MoreHorizontal } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -42,6 +42,9 @@ export function SwipeRow({
   const rawX = useMotionValue(0);
   const x = useSpring(rawX, resolveSpringForRow(physics));
   const width = actionWidth || actions.length * 88;
+  const squashX = useTransform(x, [-width, 0, 24], [1.035, 1, 0.985]);
+  const squashY = useTransform(x, [-width, 0, 24], [0.965, 1, 1.015]);
+  const dragRotate = useTransform(x, [-width, 0, 24], [-1.2, 0, 0.8]);
 
   useEffect(() => {
     if (!actionRef.current) return;
@@ -117,7 +120,7 @@ export function SwipeRow({
         drag={reducedMotion ? false : "x"}
         dragConstraints={{ left: -width, right: 0 }}
         dragElastic={0.12}
-        style={{ x: reducedMotion ? undefined : x }}
+        style={{ x: reducedMotion ? undefined : x, scaleX: reducedMotion ? undefined : squashX, scaleY: reducedMotion ? undefined : squashY, rotate: reducedMotion ? undefined : dragRotate }}
         animate={reducedMotion ? { opacity: 1 } : { opacity: 1 }}
         transition={springTransition(physics, "natural")}
         onDragEnd={(_event, info) => handleDragEnd(info)}
